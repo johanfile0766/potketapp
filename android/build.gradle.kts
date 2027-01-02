@@ -19,6 +19,21 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Keep file_picker 8.3.7 compatible with flutter_plugin_android_lifecycle (requires compileSdk >= 36)
+subprojects {
+    if (project.name == "file_picker") {
+        plugins.withId("com.android.library") {
+            extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension> {
+                finalizeDsl { ext ->
+                    if ((ext.compileSdk ?: 0) < 36) {
+                        ext.compileSdk = 36
+                    }
+                }
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
